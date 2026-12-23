@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -139,9 +139,9 @@ type JobDraftLine = {
   requireCv: boolean;
 };
 
-function newDraftLine(): JobDraftLine {
+function newDraftLine(key: string): JobDraftLine {
   return {
-    key: `line-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    key,
     title: "",
     description: "",
     departmentCode: "",
@@ -176,7 +176,8 @@ export default function AtsAdminVacanciesPage() {
   const [departments, setDepartments] = useState<HrDepartment[]>([]);
   const [loading, setLoading] = useState(true);
   const [orgLoading, setOrgLoading] = useState(true);
-  const [lines, setLines] = useState<JobDraftLine[]>(() => [newDraftLine()]);
+  const lineSeq = useRef(1);
+  const [lines, setLines] = useState<JobDraftLine[]>(() => [newDraftLine("line-1")]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -349,7 +350,8 @@ export default function AtsAdminVacanciesPage() {
         toast.success(
           ok === 1 ? "1 vacancy posted" : `${ok} vacancies posted`,
         );
-        setLines([newDraftLine()]);
+        lineSeq.current = 1;
+        setLines([newDraftLine("line-1")]);
         await load();
       }
       if (errors.length) {
@@ -625,7 +627,10 @@ export default function AtsAdminVacanciesPage() {
                 type="button"
                 variant="outline"
                 className="h-11 rounded-xl border-sky-400/25 bg-sky-500/5 hover:bg-sky-500/10"
-                onClick={() => setLines((prev) => [...prev, newDraftLine()])}
+                onClick={() => {
+                  lineSeq.current += 1;
+                  setLines((prev) => [...prev, newDraftLine(`line-${lineSeq.current}`)]);
+                }}
                 disabled={saving || departmentOptions.length === 0}
               >
                 <Plus className="h-4 w-4" />
