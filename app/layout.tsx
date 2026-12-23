@@ -56,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </TooltipProvider>
         </ThemeProvider>
       </body>
+      <script defer src="https://volosync-analytics.apxcore.io/script.js" data-website-id="b6e60e75-f3f1-47fb-81aa-7e22a4ceb6eb"></script>
     </html>
   );
 }
